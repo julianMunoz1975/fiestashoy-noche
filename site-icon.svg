@@ -6,16 +6,15 @@
 <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<g filter="url(#glow)">
+<g filter="url(#glow)" transform="translate(0,-38) scale(0.72) translate(100,20)">
 <path d="M256 92c-64 0-110 48-110 106 0 78 110 176 110 176s110-98 110-176c0-58-46-106-110-106z" fill="url(#np)"/>
 <circle cx="256" cy="196" r="58" fill="#0a0514"/>
 <path d="M256 162l10 22 24 3-18 17 5 24-21-12-21 12 5-24-18-17 24-3z" fill="url(#ns)"/>
 </g>
-<g stroke-linecap="round" stroke-width="12" fill="none" filter="url(#glow)">
-<path d="M96 128l24 17" stroke="#ffd23f"/>
-<path d="M416 120l-22 18" stroke="#6ffcff"/>
-<path d="M120 392l20-14" stroke="#ff5c8a"/>
-<path d="M396 400l-18-16" stroke="#ffd23f"/>
+<g stroke-linecap="round" stroke-width="10" fill="none" filter="url(#glow)">
+<path d="M84 96l20 14" stroke="#ffd23f"/>
+<path d="M428 90l-19 15" stroke="#6ffcff"/>
 </g>
-<text x="256" y="462" dominant-baseline="central" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="64" font-weight="800" letter-spacing="6" fill="#6ffcff" filter="url(#glow)">NOCHE</text>
+<text x="256" y="368" dominant-baseline="central" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="58" font-weight="800" letter-spacing="2" fill="#ffffff">FIESTAS HOY</text>
+<text x="256" y="446" dominant-baseline="central" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="60" font-weight="800" letter-spacing="8" fill="#6ffcff" filter="url(#glow)">NOCHE</text>
 </svg>
