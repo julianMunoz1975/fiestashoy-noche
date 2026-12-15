@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FiestasHoy Noche · Madrid no duerme</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body{background:#0a0611;font-family:Inter,sans-serif;color:#f4f0ff}
+  h1,h2,h3,.font-disp{font-family:Sora,sans-serif}
+  .neon-pink{color:#ff3ec8;text-shadow:0 0 14px rgba(255,62,200,.55)}
+  .neon-cyan{color:#3ef0ff;text-shadow:0 0 14px rgba(62,240,255,.45)}
+  .neon-purple{color:#b46bff;text-shadow:0 0 14px rgba(180,107,255,.5)}
+  .hero-bg{background:radial-gradient(1200px 500px at 70% -10%,rgba(180,107,255,.35),transparent 60%),radial-gradient(900px 420px at 20% 20%,rgba(255,62,200,.25),transparent 55%),radial-gradient(700px 400px at 85% 60%,rgba(62,240,255,.18),transparent 60%),#0a0611}
+  .glow-card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09)}
+  .glow-card:hover{border-color:rgba(255,62,200,.5);box-shadow:0 0 24px rgba(255,62,200,.18)}
+  .chip{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+  .chip.on{background:linear-gradient(90deg,#ff3ec8,#b46bff);border-color:transparent;color:#fff}
+  .btn-neon{background:linear-gradient(90deg,#ff3ec8,#b46bff);box-shadow:0 0 18px rgba(255,62,200,.35)}
+  input,select,textarea{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2b1f42;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useEffect} = React;
+
+const TIPOS = ["Discoteca","Concierto","Fiesta","Terraza","Afterwork"];
+const LOCALIDADES = ["Madrid","Alcalá de Henares","Getafe","Leganés","Alcorcón","Móstoles","Aranjuez"];
+
+const seed = [
+  {id:1,titulo:"Noche Neón en Kapital",tipo:"Discoteca",lugar:"Kapital",localidad:"Madrid",dir:"Calle de Atocha 125",fecha:"2026-12-18",hora:"23:30",precio:20,desc:"Tres plantas, tres ambientes. sesión con luces neón y DJ residente.",aforo:800,entradas:412},
+  {id:2,titulo:"Indie Night · Sala Caracol",tipo:"Concierto",lugar:"Sala Caracol",localidad:"Madrid",dir:"Calle de Bernardino Obregón 18",fecha:"2026-12-18",hora:"21:00",precio:14,desc:"Dos bandas emergentes de la escena indie madrileña.",aforo:400,entradas:180},
+  {id:3,titulo:"Terraza Skyline Azotea",tipo:"Terraza",lugar:"Azotea del Círculo",localidad:"Madrid",dir:"Círculo de Bellas Artes, azotea",fecha:"2026-12-19",hora:"20:00",precio:5,desc:"Copas a 360º sobre la Gran Vía, música chill-house.",aforo:250,entradas:90},
+  {id:4,titulo:"Afterwork Navideño Chamberí",tipo:"Afterwork",lugar:"El Jardín de Chamberí",localidad:"Madrid",dir:"Calle de Andrés Mellado 25",fecha:"2026-12-19",hora:"19:00",precio:0,desc:"Entrada libre hasta llenar. Djs y conóznete con gente nueva.",aforo:200,entradas:200},
+  {id:5,titulo:"Gran Fiesta Reggaetón Getafe",tipo:"Fiesta",lugar:"Sala Oz",localidad:"Getafe",dir:"Calle Madrid 8",fecha:"2026-12-20",hora:"23:00",precio:10,desc:"Reggaetón y latin-bass toda la noche.",aforo:350,entradas:150},
+  {id:6,titulo:"Techno Warehouse Alcalá",tipo:"Discoteca",lugar:"Warehouse 8",localidad:"Alcalá de Henares",dir:"Polígono Innovación, nave 8",fecha:"2026-12-20",hora:"01:00",precio:18,desc:"Sesión techno hasta las 7 AM, artista invitado Berlín.",aforo:600,entradas:310},
+  {id:7,titulo:"Jazz & Vino Leganés",tipo:"Concierto",lugar:"Café Jazz Leganés",localidad:"Leganés",dir:"Av. de la Universidad 30",fecha:"2026-12-21",hora:"20:30",precio:12,desc:"Cuarteto de jazz con cata de tres vinos incluida.",aforo:120,entradas:40},
+  {id:8,titulo:"Noche de los 90 Alcorcón",tipo:"Fiesta",lugar:"Sala Retro",localidad:"Alcorcón",dir:"Calle Budapest 3",fecha:"2026-12-21",hora:"23:00",precio:8,desc:"Lo mejor de los 90 y 2000, disfraz bienvenido.",aforo:300,entradas:120},
+  {id:9,titulo:"Sunset Sessions Móstoles",tipo:"Terraza",lugar:"La Terraza Sur",localidad:"Móstoles",dir:"Calle Río Guadalquivir 12",fecha:"2026-12-22",hora:"19:30",precio:0,desc:"Dj sunset, hamburguesas y terraza con chimenea.",aforo:180,entradas:180},
+  {id:10,titulo:"Afterwork Fintech Aranjuez",tipo:"Afterwork",lugar:"Fábrica de Redes",localidad:"Aranjuez",dir:"Calle de la Reina 40",fecha:"2026-12-22",hora:"19:30",precio:6,desc:"Networking nocturno con música y pinchos.",aforo:100,entradas:55},
+];
+
+function load(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}}
+function save(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}}
+
+function visitasHoy(){
+  const log = load("fhv_log",[]);
+  const t = new Date().toISOString().slice(0,10);
+  return log.filter(x=>x.d===t).length;
+}
+function logVisita(ruta){
+  const log = load("fhv_log",[]);
+  log.push({d:new Date().toISOString().slice(0,10),r:ruta,t:Date.now()});
+  save("fhv_log",log.slice(-5000));
+}
+
+function Chip({on,onClick,children}){return <button onClick={onClick} className={"chip rounded-full px-3 py-1 text-xs font-medium transition "+(on?"on":"")}>{children}</button>}
+
+function EventoCard({ev,onOpen}){
+  return <div onClick={()=>onOpen(ev)} className="glow-card rounded-2xl p-4 cursor-pointer transition">
+    <div className="flex justify-between items-start gap-2">
+      <div>
+        <div className="text-xs font-semibold uppercase tracking-wide neon-cyan">{ev.tipo}</div>
+        <h3 className="font-disp text-lg font-semibold mt-1">{ev.titulo}</h3>
+        <p className="text-sm text-purple-200/70 mt-1">{ev.lugar} · {ev.localidad}</p>
+      </div>
+      <div className="text-right shrink-0">
+        <div className="text-sm font-semibold">{ev.fecha.slice(5)}</div>
+        <div className="text-xs text-pink-300">{ev.hora}</div>
+        <div className="text-sm mt-1 font-bold neon-pink">{ev.precio===0?"Gratis":ev.precio+" €"}</div>
+      </div>
+    </div>
+  </div>;
+}
+
+function App(){
+  const [eventos,setEventos]=useState(()=>load("fhv_eventos",seed));
+  const [tipo,setTipo]=useState(null);
+  const [loc,setLoc]=useState(null);
+  const [q,setQ]=useState("");
+  const [sel,setSel]=useState(null);
+  const [admin,setAdmin]=useState(false);
+  const [ruta,setRuta]=useState("inicio");
+
+  useEffect(()=>{logVisita("inicio")},[]);
+  useEffect(()=>{save("fhv_eventos",eventos)},[eventos]);
+
+  const lista=useMemo(()=>eventos.filter(e=>
+    (!tipo||e.tipo===tipo)&&(!loc||e.localidad===loc)&&
+    (!q||(e.titulo+" "+e.lugar+" "+e.desc).toLowerCase().includes(q.toLowerCase()))
+  ),[eventos,tipo,loc,q]);
+
+  const abrir=(ev)=>{setSel(ev);setRuta("detalle");logVisita("detalle/"+ev.id)};
+  const volver=()=>{setSel(null);setRuta("inicio")};
+
+  const hoy=visitasHoy();
+  const log=load("fhv_log",[]);
+  const d7=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+  const v7=log.filter(x=>x.d>=d7).length;
+
+  return <div className="min-h-screen hero-bg">
+    <header className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+      <button onClick={volver} className="font-disp text-xl font-extrabold">
+        Fiestas<span className="neon-pink">Hoy</span> <span className="ml-1 px-2 py-0.5 rounded-lg text-xs font-bold tracking-widest neon-cyan chip">NOCHE</span>
+      </button>
+      <nav className="flex items-center gap-4 text-sm">
+        <a className="hover:text-pink-300 cursor-pointer" onClick={volver}>Agenda</a>
+        <a className="hover:text-pink-300 cursor-pointer" onClick={()=>{setAdmin(true);logVisita("admin")}}>Admin</a>
+      </nav>
+    </header>
+
+    {admin?<Admin eventos={eventos} setEventos={setEventos} salir={()=>setAdmin(false)} hoy={hoy} v7={v7}/>:
+    sel?<Detalle ev={sel} volver={volver} registrar={()=>{setEventos(es=>es.map(e=>e.id===sel.id?{...e,entradas:Math.max(0,e.entradas-1)}:e))}}/>:
+    <>
+    <section className="px-6 pt-14 pb-10 max-w-6xl mx-auto">
+      <div className="flex flex-wrap gap-2 mb-5">
+        <span className="chip rounded-full px-3 py-1 text-xs neon-cyan">DESDE LAS 20:00</span>
+        <span className="chip rounded-full px-3 py-1 text-xs neon-pink">COMUNIDAD DE MADRID</span>
+        <span className="chip rounded-full px-3 py-1 text-xs neon-purple">{lista.length} PLANES EN CARTELEA</span>
+      </div>
+      <h1 className="font-disp font-extrabold text-5xl sm:text-7xl leading-tight">Madrid no<br/>duerme.<br/><span className="neon-pink">Tú tampoco.</span></h1>
+      <p className="mt-5 max-w-xl text-purple-100/70">Discotecas, conciertos, fiestas, terrazas y afterworks de la Comunidad de Madrid, ordenados noche a noche. Elige plan, mira el precio y sal.</p>
+      <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Busca plan, sala o barrio…" className="mt-6 w-full max-w-md rounded-xl px-4 py-3 outline-none focus:border-pink-400"/>
+      <div className="flex flex-wrap gap-2 mt-4">
+        <Chip on={!tipo} onClick={()=>setTipo(null)}>Todo</Chip>
+        {TIPOS.map(t=><Chip key={t} on={tipo===t} onClick={()=>setTipo(tipo===t?null:t)}>{t}</Chip>)}
+      </div>
+      <div className="flex flex-wrap gap-2 mt-2">
+        <Chip on={!loc} onClick={()=>setLoc(null)}>Toda la Comunidad</Chip>
+        {LOCALIDADES.map(l=><Chip key={l} on={loc===l} onClick={()=>setLoc(loc===l?null:l)}>{l}</Chip>)}
+      </div>
+    </section>
+
+    <section className="px-6 pb-16 max-w-6xl mx-auto grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {lista.map(ev=><EventoCard key={ev.id} ev={ev} onOpen={abrir}/>)}
+      {lista.length===0&&<p className="text-purple-200/60">No hay planes con esos filtros. Prueba otra noche.</p>}
+    </section>
+
+    <footer className="border-t border-white/10 px-6 py-6 text-center text-xs text-purple-200/50">FiestasHoy Noche · agenda de ocio nocturno · Comunidad de Madrid</footer>
+    </>}
+  </div>;
+}
+
+function Detalle({ev,volver,registrar}){
+  return <div className="max-w-3xl mx-auto px-6 py-12">
+    <button onClick={volver} className="text-sm text-purple-300 hover:text-pink-300 mb-6">← Volver a la agenda</button>
+    <div className="glow-card rounded-3xl p-8">
+      <div className="text-xs font-semibold uppercase neon-cyan">{ev.tipo} · {ev.localidad}</div>
+      <h2 className="font-disp text-3xl font-extrabold mt-2">{ev.titulo}</h2>
+      <p className="mt-3 text-purple-100/80">{ev.desc}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-sm">
+        <div><div className="text-purple-300/60 text-xs">Fecha</div><div className="font-semibold">{ev.fecha}</div></div>
+        <div><div className="text-purple-300/60 text-xs">Hora</div><div className="font-semibold">{ev.hora}</div></div>
+        <div><div className="text-purple-300/60 text-xs">Precio</div><div className="font-semibold neon-pink">{ev.precio===0?"Gratis":ev.precio+" €"}</div></div>
+        <div><div className="text-purple-300/60 text-xs">Entradas libres</div><div className="font-semibold">{ev.aforo-ev.entradas}</div></div>
+      </div>
+      <div className="mt-4 text-sm text-purple-200/70">{ev.lugar} · {ev.dir}</div>
+      <button onClick={registrar} className="btn-neon rounded-xl px-6 py-3 mt-6 font-semibold">Reservar plaza</button>
+    </div>
+  </div>;
+}
+
+function Admin({eventos,setEventos,salir,hoy,v7}){
+  const [form,setForm]=useState(null);
+  const log=load("fhv_log",[]);
+  const porDia={};log.forEach(x=>porDia[x.d]=(porDia[x.d]||0)+1);
+  const dias=Object.keys(porDia).sort().slice(-14);
+  const max=Math.max(1,...dias.map(d=>porDia[d]));
+  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const guardar=()=>{ if(!form.titulo)return; if(form.id&&!eventos.some(e=>e.id===form.id)){/*nothing*/} setEventos(es=>{const c={...form,precio:+form.precio||0,aforo:+form.aforo||100,entradas:+form.entradas||0};return es.some(e=>e.id===form.id)?es.map(e=>e.id===form.id?c:e):[...es,c]});setForm(null)};
+  const borrar=(id)=>setEventos(es=>es.filter(e=>e.id!==id));
+  return <div className="max-w-6xl mx-auto px-6 py-10">
+    <div className="flex justify-between items-center mb-8">
+      <h2 className="font-disp text-2xl font-extrabold">Zona de administración</h2>
+      <button onClick={salir} className="chip rounded-lg px-3 py-1.5 text-sm">Salir</button>
+    </div>
+    <div className="grid sm:grid-cols-3 gap-4 mb-8">
+      <div className="glow-card rounded-2xl p-4"><div className="text-xs text-purple-300/60">Visitas hoy</div><div className="font-disp text-3xl font-extrabold neon-cyan">{hoy}</div></div>
+      <div className="glow-card rounded-2xl p-4"><div className="text-xs text-purple-300/60">Visitas 7 días</div><div className="font-disp text-3xl font-extrabold neon-purple">{v7}</div></div>
+      <div className="glow-card rounded-2xl p-4"><div className="text-xs text-purple-300/60">Eventos</div><div className="font-disp text-3xl font-extrabold neon-pink">{eventos.length}</div></div>
+    </div>
+    <div className="glow-card rounded-2xl p-4 mb-8">
+      <div className="text-sm font-semibold mb-3">Visitas por día</div>
+      <div className="flex items-end gap-2 h-28">
+        {dias.map(d=><div key={d} className="flex-1 text-center"><div className="bg-gradient-to-t from-pink-500 to-purple-500 rounded-t mx-auto" style={{height:(porDia[d]/max*90)+"px",minHeight:"4px"}}></div><div className="text-[10px] mt-1 text-purple-300/60">{d.slice(5)}</div></div>)}
+        {dias.length===0&&<p className="text-purple-200/60 text-sm">Aún sin visitas registradas.</p>}
+      </div>
+    </div>
+    <button onClick={()=>setForm({id:Date.now(),titulo:"",tipo:"Discoteca",lugar:"",localidad:"Madrid",dir:"",fecha:"",hora:"23:00",precio:0,desc:"",aforo:100,entradas:0})} className="btn-neon rounded-xl px-5 py-2.5 font-semibold mb-4">+ Crear evento</button>
+    {form&&<div className="glow-card rounded-2xl p-4 mb-6 grid sm:grid-cols-2 gap-3">
+      <input className="rounded-lg px-3 py-2" placeholder="Título" value={form.titulo} onChange={e=>set("titulo",e.target.value)}/>
+      <select className="rounded-lg px-3 py-2" value={form.tipo} onChange={e=>set("tipo",e.target.value)}>{TIPOS.map(t=><option key={t}>{t}</option>)}</select>
+      <input className="rounded-lg px-3 py-2" placeholder="Lugar" value={form.lugar} onChange={e=>set("lugar",e.target.value)}/>
+      <select className="rounded-lg px-3 py-2" value={form.localidad} onChange={e=>set("localidad",e.target.value)}>{LOCALIDADES.map(l=><option key={l}>{l}</option>)}</select>
+      <input className="rounded-lg px-3 py-2" placeholder="Dirección" value={form.dir} onChange={e=>set("dir",e.target.value)}/>
+      <div className="flex gap-2"><input type="date" className="rounded-lg px-3 py-2 flex-1" value={form.fecha} onChange={e=>set("fecha",e.target.value)}/><input className="rounded-lg px-3 py-2 w-24" value={form.hora} onChange={e=>set("hora",e.target.value)}/></div>
+      <div className="flex gap-2"><input type="number" className="rounded-lg px-3 py-2 flex-1" placeholder="Precio €" value={form.precio} onChange={e=>set("precio",e.target.value)}/><input type="number" className="rounded-lg px-3 py-2 flex-1" placeholder="Aforo" value={form.aforo} onChange={e=>set("aforo",e.target.value)}/></div>
+      <input className="rounded-lg px-3 py-2 sm:col-span-2" placeholder="Descripción" value={form.desc} onChange={e=>set("desc",e.target.value)}/>
+      <div className="flex gap-2"><button onClick={guardar} className="btn-neon rounded-lg px-4 py-2 text-sm font-semibold">Guardar</button><button onClick={()=>setForm(null)} className="chip rounded-lg px-4 py-2 text-sm">Cancelar</button></div>
+    </div>}
+    <div className="grid gap-3">
+      {eventos.map(ev=><div key={ev.id} className="glow-card rounded-xl p-3 flex justify-between items-center gap-3">
+        <div><div className="font-semibold">{ev.titulo}</div><div className="text-xs text-purple-200/60">{ev.tipo} · {ev.localidad} · {ev.fecha} {ev.hora}</div></div>
+        <div className="flex gap-2 shrink-0"><button onClick={()=>setForm(ev)} className="chip rounded-lg px-3 py-1.5 text-xs">Editar</button><button onClick={()=>borrar(ev.id)} className="chip rounded-lg px-3 py-1.5 text-xs text-red-300">Borrar</button></div>
+      </div>)}
+    </div>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
