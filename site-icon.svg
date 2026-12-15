@@ -1,13 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d6e"/><stop offset="1" stop-color="#d4145a"/></linearGradient>
-<linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#g)"/>
-<path d="M256 70c-70 0-120 52-120 116 0 84 120 210 120 210s120-126 120-210c0-64-50-116-120-116z" fill="#fff"/>
-<circle cx="256" cy="186" r="62" fill="url(#g)"/>
-<path d="M256 150l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="url(#c)"/>
-<g stroke-linecap="round" stroke-width="14" fill="none">
-<path d="M96 120l26 18" stroke="#ffd23f"/><path d="M420 110l-24 20" stroke="#3de0d0"/>
-<path d="M70 250l30-4" stroke="#3de0d0"/><path d="M442 250l-32-6" stroke="#ffd23f"/>
-<path d="M120 400c20-20 40 0 60-20" stroke="#ffd23f"/><path d="M340 420c20-20 40 0 60-20" stroke="#3de0d0"/></g>
-<circle cx="150" cy="70" r="11" fill="#3de0d0"/><circle cx="380" cy="64" r="11" fill="#ffd23f"/><circle cx="60" cy="340" r="10" fill="#fff"/><circle cx="455" cy="360" r="10" fill="#fff"/>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d0b33"/><stop offset="1" stop-color="#0a0514"/></linearGradient>
+<linearGradient id="np" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5c8a"/><stop offset="1" stop-color="#ff2f7e"/></linearGradient>
+<linearGradient id="ns" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ffcff"/><stop offset="1" stop-color="#00e5ff"/></linearGradient>
+<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g filter="url(#glow)">
+<path d="M256 92c-64 0-110 48-110 106 0 78 110 176 110 176s110-98 110-176c0-58-46-106-110-106z" fill="url(#np)"/>
+<circle cx="256" cy="196" r="58" fill="#0a0514"/>
+<path d="M256 162l10 22 24 3-18 17 5 24-21-12-21 12 5-24-18-17 24-3z" fill="url(#ns)"/>
+</g>
+<g stroke-linecap="round" stroke-width="12" fill="none" filter="url(#glow)">
+<path d="M96 128l24 17" stroke="#ffd23f"/>
+<path d="M416 120l-22 18" stroke="#6ffcff"/>
+<path d="M120 392l20-14" stroke="#ff5c8a"/>
+<path d="M396 400l-18-16" stroke="#ffd23f"/>
+</g>
+<text x="256" y="462" dominant-baseline="central" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="64" font-weight="800" letter-spacing="6" fill="#6ffcff" filter="url(#glow)">NOCHE</text>
 </svg>
