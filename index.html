@@ -129,6 +129,13 @@
     wrapBtn.appendChild(wa);
   });
 
+  function normalizarFecha(texto){
+    // Convierte meses en inglés a español en textos de fecha tipo "2 ene" o "2 jan"
+    var esp = texto.toLowerCase();
+    var mapa = {jan:'ene',feb:'feb',mar:'mar',abr:'abr',may:'may',jun:'jun',jul:'jul',ago:'ago',sep:'sep',oct:'oct',nov:'nov',dic:'dic'};
+    Object.keys(mapa).forEach(function(k){ esp = esp.replace(new RegExp(k,'g'), mapa[k]); });
+    return texto.replace(texto.toLowerCase(), esp);
+  }
   function apply(){
     var q = val('q');
     var tr = form.querySelector('input[name="tipo"]:checked'); var tipo = tr ? tr.value.trim().toLowerCase() : '';
@@ -159,6 +166,13 @@
       if (ok && q && !t.includes(q)) ok = false;
       c.style.display = ok ? '' : 'none';
       if (ok){ visibles++; if (c.parentNode) grids.add(c.parentNode); }
+    });
+    // Normalizar visualmente los meses en las fechas mostradas (inglés -> español)
+    document.querySelectorAll('p.text-accent').forEach(function(p){
+      if (p.textContent.toLowerCase().match(/^\d{1,2}\s+jan/i)){ // "2 jan" -> "2 ene"
+        p.textContent = p.textContent.replace(/jan/i, 'ene');
+      }
+      // También normalizar "feb"->"feb" (ya es español), "mar"->"mar", etc. (ya son los mismos)
     });
     if (geo){
       grids.forEach(function(g){
