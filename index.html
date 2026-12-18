@@ -58,7 +58,7 @@
   function val(n){ var el = form.querySelector('[name="'+n+'"]'); return el ? (el.value||'').trim().toLowerCase() : ''; }
   var quickMode = '';
   var qTonight = document.getElementById('quick-tonight'), qWeekend = document.getElementById('quick-weekend');
-  var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic','jan'];
   function isoDia(dt){ return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
   function fechaDeTexto(txt){
     txt = (txt || '').toLowerCase().replace(/\s+/g, ' ').trim();
