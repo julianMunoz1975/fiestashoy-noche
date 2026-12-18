@@ -166,6 +166,18 @@
         cards.forEach(function(c){ g.appendChild(c); });
       });
     }
+    // Sort by date when not using geo
+    if (!geo){
+      grids.forEach(function(g){
+        var cards = Array.from(g.querySelectorAll(':scope > a[data-tipo]'));
+        cards.sort(function(a,b){ 
+          var da = fechaDe(a), db = fechaDe(b);
+          if (!da || !db) return 0;
+          return da < db ? -1 : da > db ? 1 : 0;
+        });
+        cards.forEach(function(c){ g.appendChild(c); });
+      });
+    }
     document.querySelectorAll('section').forEach(function(s){
       if (!s.querySelector('a[data-tipo]')) return;
       s.style.display = s.querySelector('a[data-tipo]:not([style*="none"])') ? '' : 'none';
