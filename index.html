@@ -75,8 +75,9 @@
     var p = c.querySelector('p.text-accent');
     var f = fechaDeTexto(p ? p.textContent : '');
     if (f) return f;
-    var m = (c.dataset.text || '').match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/);
-    return m ? fechaDeTexto(m[0]) : '';
+    // Aceptar español (ene/feb/mar...) o inglés (jan/feb/mar...)
+    var m = (c.dataset.text || '').match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|jan)/i);
+    return m ? fechaDeTexto(m[0].toLowerCase()) : '';
   }
   function diasQuick(){
     var hoy = new Date(); hoy.setHours(0,0,0,0);
