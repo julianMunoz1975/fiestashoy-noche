@@ -59,17 +59,34 @@
   var quickMode = '';
   var qTonight = document.getElementById('quick-tonight'), qWeekend = document.getElementById('quick-weekend');
   var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  function fmtDia(dt){ return dt.getDate() + ' ' + MESES[dt.getMonth()]; }
+  function isoDia(dt){ return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
+  function fechaDeTexto(txt){
+    txt = (txt || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    var m = txt.match(/(\d{1,2})\s+([a-z]{3})/);
+    if (!m) return '';
+    var d = +m[1], mi = MESES.indexOf(m[2]);
+    if (mi < 0 || d < 1 || d > 31) return '';
+    var hoy = new Date(), anio = hoy.getFullYear();
+    if (mi < hoy.getMonth() - 6) anio += 1;
+    var dt = new Date(anio, mi, d);
+    return (dt.getMonth() === mi && dt.getDate() === d) ? isoDia(dt) : '';
+  }
+  function fechaDe(c){
+    var p = c.querySelector('p.text-accent');
+    var f = fechaDeTexto(p ? p.textContent : '');
+    if (f) return f;
+    var m = (c.dataset.text || '').match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/);
+    return m ? fechaDeTexto(m[0]) : '';
+  }
   function diasQuick(){
     var hoy = new Date(); hoy.setHours(0,0,0,0);
-    if (quickMode === 'tonight') return [fmtDia(hoy)];
+    if (quickMode === 'tonight') return [isoDia(hoy)];
     if (quickMode === 'weekend'){
-      var dow = hoy.getDay();
       var res = [];
       for (var i = 0; i < 7; i++){
         var d = new Date(hoy); d.setDate(hoy.getDate() + i);
         var dw = d.getDay();
-        if (dw === 5 || dw === 6 || dw === 0) res.push(fmtDia(d));
+        if (dw === 5 || dw === 6 || dw === 0) res.push(isoDia(d));
         if (dw === 0 && res.length) break;
       }
       return res;
@@ -115,7 +132,13 @@
     var q = val('q');
     var tr = form.querySelector('input[name="tipo"]:checked'); var tipo = tr ? tr.value.trim().toLowerCase() : '';
     var loc = geo ? '' : val('localidad');
+    var fSel = form.querySelector('[name="fecha"]');
+    var fVal = fSel ? (fSel.value || '').trim() : '';
     var qDias = diasQuick();
+    var dias = [];
+    if (fVal) dias.push(fVal);
+    if (qDias) dias = dias.concat(qDias);
+    var hoyIso = isoDia(new Date());
     var visibles = 0;
     var grids = new Set();
     document.querySelectorAll('a[data-tipo]').forEach(function(c){
@@ -128,7 +151,9 @@
         if (d > radio) ok = false;
       }
       c.dataset.dist = d;
-      if (ok && qDias && !qDias.some(function(fd){ return t.includes(fd); })) ok = false;
+      var fechaCard = fechaDe(c);
+      if (ok && fechaCard && fechaCard < hoyIso) ok = false;
+      if (ok && dias.length && (!fechaCard || dias.indexOf(fechaCard) < 0)) ok = false;
       if (ok && loc && !t.includes(loc)) ok = false;
       if (ok && q && !t.includes(q)) ok = false;
       c.style.display = ok ? '' : 'none';
@@ -164,5 +189,6 @@
   form.addEventListener('submit', function(e){ e.preventDefault(); apply(); });
   form.addEventListener('change', apply);
   form.addEventListener('input', apply);
+  apply();
 })();
 </script></body></html>
