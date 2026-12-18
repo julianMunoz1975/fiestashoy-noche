@@ -58,14 +58,14 @@
   function val(n){ var el = form.querySelector('[name="'+n+'"]'); return el ? (el.value||'').trim().toLowerCase() : ''; }
   var quickMode = '';
   var qTonight = document.getElementById('quick-tonight'), qWeekend = document.getElementById('quick-weekend');
-  var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic','jan'];
+  var MESES = {ene:0,jan:0,feb:1,mar:2,abr:3,apr:3,may:4,jun:5,jul:6,ago:7,aug:7,sep:8,oct:9,nov:10,dic:11,dec:11};
   function isoDia(dt){ return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
   function fechaDeTexto(txt){
     txt = (txt || '').toLowerCase().replace(/\s+/g, ' ').trim();
     var m = txt.match(/(\d{1,2})\s+([a-z]{3})/);
     if (!m) return '';
-    var d = +m[1], mi = MESES.indexOf(m[2]);
-    if (mi < 0 || d < 1 || d > 31) return '';
+    var d = +m[1], mi = MESES[m[2]];
+    if (mi === undefined || d < 1 || d > 31) return '';
     var hoy = new Date(), anio = hoy.getFullYear();
     if (mi < hoy.getMonth() - 6) anio += 1;
     var dt = new Date(anio, mi, d);
@@ -76,7 +76,7 @@
     var f = fechaDeTexto(p ? p.textContent : '');
     if (f) return f;
     // Aceptar español (ene/feb/mar...) o inglés (jan/feb/mar...)
-    var m = (c.dataset.text || '').match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|jan)/i);
+    var m = (c.dataset.text || '').match(/(\d{1,2})\s+(ene|jan|feb|mar|abr|apr|may|jun|jul|ago|aug|sep|oct|nov|dic|dec)/i);
     return m ? fechaDeTexto(m[0].toLowerCase()) : '';
   }
   function diasQuick(){
@@ -187,7 +187,9 @@
         var cards = Array.from(g.querySelectorAll(':scope > a[data-tipo]'));
         cards.sort(function(a,b){ 
           var da = fechaDe(a), db = fechaDe(b);
-          if (!da || !db) return 0;
+          if (!da && !db) return 0;
+          if (!da) return 1;
+          if (!db) return -1;
           return da < db ? -1 : da > db ? 1 : 0;
         });
         cards.forEach(function(c){ g.appendChild(c); });
