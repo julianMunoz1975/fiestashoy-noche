@@ -71,14 +71,40 @@
     var dt = new Date(anio, mi, d);
     return (dt.getMonth() === mi && dt.getDate() === d) ? isoDia(dt) : '';
   }
+  var DIAS = {domingo:0,sunday:0,lunes:1,monday:1,martes:2,tuesday:2,miercoles:3,wednesday:3,jueves:4,thursday:4,viernes:5,friday:5,sabado:6,saturday:6};
+  function ajustarMadrugada(c, f){
+    // Sesiones de madrugada: el nombre dice el día de la sesión (p. ej. «SABADO JOY ESLAVA»)
+    // pero la fecha guardada es la del día siguiente, cuando empieza pasada la medianoche.
+    if (!f) return f;
+    var h3 = c.querySelector('h3');
+    var titulo = (h3 ? h3.textContent : '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    var nombres = titulo.match(/\b(domingo|sunday|lunes|monday|martes|tuesday|miercoles|wednesday|jueves|thursday|viernes|friday|sabado|saturday)\b/g);
+    if (!nombres) return f;
+    var partes = f.split('-'), dt = new Date(+partes[0], +partes[1]-1, +partes[2]);
+    var dias = nombres.map(function(n){ return DIAS[n]; });
+    if (dias.indexOf(dt.getDay()) >= 0) return f;
+    var anterior = new Date(dt); anterior.setDate(dt.getDate() - 1);
+    return dias.indexOf(anterior.getDay()) >= 0 ? isoDia(anterior) : f;
+  }
   function fechaDe(c){
     var p = c.querySelector('p.text-accent');
     var f = fechaDeTexto(p ? p.textContent : '');
-    if (f) return f;
+    if (f) return ajustarMadrugada(c, f);
     // Aceptar español (ene/feb/mar...) o inglés (jan/feb/mar...)
     var m = (c.dataset.text || '').match(/(\d{1,2})\s+(ene|jan|feb|mar|abr|apr|may|jun|jul|ago|aug|sep|oct|nov|dic|dec)/i);
-    return m ? fechaDeTexto(m[0].toLowerCase()) : '';
+    return m ? ajustarMadrugada(c, fechaDeTexto(m[0].toLowerCase())) : '';
   }
+  // Mostrar en la tarjeta la fecha de la sesión, no la de la madrugada siguiente
+  var MESES_TXT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.querySelectorAll('a[data-tipo]').forEach(function(c){
+    var p = c.querySelector('p.text-accent');
+    if (!p) return;
+    var original = fechaDeTexto(p.textContent), ajustada = ajustarMadrugada(c, original);
+    if (ajustada && ajustada !== original){
+      var partes = ajustada.split('-');
+      p.textContent = (+partes[2]) + ' ' + MESES_TXT[+partes[1]-1];
+    }
+  });
   function diasQuick(){
     var hoy = new Date(); hoy.setHours(0,0,0,0);
     if (quickMode === 'tonight') return [isoDia(hoy)];
